@@ -1152,11 +1152,26 @@ function NexusUI:CreateWindow(cfg)
                 c = c or {}
                 local frame  = ElemFrame(54)
                 RegisterSearch(frame, c.Label or "slider")
-                local min    = c.Min    or 0
-                local max    = c.Max    or 100
+                local min    = c.Min     or 0
+                local max    = c.Max     or 100
+                local step   = c.Step    or 1        -- ← NEW: how much each drag tick changes
                 local value  = math.clamp(c.Default or min, min, max)
-                local suffix = c.Suffix or ""
+                local suffix = c.Suffix  or ""
 
+                -- ── Snap value to step grid ───────────────────────────
+                local function SnapToStep(v)
+                    if step <= 0 then return v end
+                    local snapped = math.floor((v - min) / step + 0.5) * step + min
+                    snapped = math.clamp(snapped, min, max)
+                    -- Round to avoid floating point drift (e.g. 0.30000000004)
+                    local decimals = math.max(0, math.ceil(-math.log10(step)))
+                    local factor   = 10 ^ decimals
+                    return math.floor(snapped * factor + 0.5) / factor
+                end
+
+                value = SnapToStep(value)
+
+                -- ── Top row ───────────────────────────────────────────
                 local TopRow = New("Frame", {
                     Size                   = UDim2.new(1, -20, 0, 20),
                     Position               = UDim2.fromOffset(10, 7),
@@ -1191,7 +1206,7 @@ function NexusUI:CreateWindow(cfg)
                 })
                 RegisterTheme(ValLbl, "TextColor3", "Primary")
 
-                -- Click value to type
+                -- ── Click value label → type a number ────────────────
                 local editActive = false
                 local ValBtn = New("TextButton", {
                     Size                   = UDim2.new(0.3, 0, 1, 0),
@@ -1228,7 +1243,7 @@ function NexusUI:CreateWindow(cfg)
                     local function Commit()
                         local n = tonumber(EditBox.Text)
                         if n then
-                            value = math.clamp(math.floor(n), min, max)
+                            value = SnapToStep(math.clamp(n, min, max))
                             local fpct = (value - min) / (max - min)
                             Fill.Size       = UDim2.new(fpct, 0, 1, 0)
                             Handle.Position = UDim2.new(fpct, -7, 0.5, -7)
@@ -1248,6 +1263,7 @@ function NexusUI:CreateWindow(cfg)
                     EditBox:CaptureFocus()
                 end)
 
+                -- ── Track ─────────────────────────────────────────────
                 local Track = New("Frame", {
                     Size             = UDim2.new(1, -20, 0, 5),
                     Position         = UDim2.fromOffset(10, 37),
@@ -1260,7 +1276,7 @@ function NexusUI:CreateWindow(cfg)
                 Corner(Track, 3)
 
                 local Fill = New("Frame", {
-                    Size             = UDim2.new((value-min)/(max-min), 0, 1, 0),
+                    Size             = UDim2.new((value - min) / (max - min), 0, 1, 0),
                     BackgroundColor3 = T.SliderFill,
                     BorderSizePixel  = 0,
                     ZIndex           = 5,
@@ -1271,7 +1287,7 @@ function NexusUI:CreateWindow(cfg)
 
                 local Handle = New("Frame", {
                     Size             = UDim2.fromOffset(15, 15),
-                    Position         = UDim2.new((value-min)/(max-min), -7, 0.5, -7),
+                    Position         = UDim2.new((value - min) / (max - min), -7, 0.5, -7),
                     BackgroundColor3 = Color3.fromRGB(255, 255, 255),
                     BorderSizePixel  = 0,
                     ZIndex           = 6,
@@ -1280,11 +1296,13 @@ function NexusUI:CreateWindow(cfg)
                 Corner(Handle, 8)
                 Stroke(Handle, T.Primary, 2)
 
+                -- ── Drag logic ────────────────────────────────────────
                 local dragging = false
 
                 local function UpdateSlider(x)
                     local pct  = math.clamp((x - Track.AbsolutePosition.X) / Track.AbsoluteSize.X, 0, 1)
-                    value      = math.floor(min + (max - min) * pct)
+                    local raw  = min + (max - min) * pct
+                    value      = SnapToStep(raw)          -- ← snaps to step
                     local fpct = (value - min) / (max - min)
                     Fill.Size       = UDim2.new(fpct, 0, 1, 0)
                     Handle.Position = UDim2.new(fpct, -7, 0.5, -7)
@@ -1322,8 +1340,8 @@ function NexusUI:CreateWindow(cfg)
 
                 return {
                     SetValue = function(v)
-                        value = math.clamp(v, min, max)
-                        local f = (value-min)/(max-min)
+                        value = SnapToStep(math.clamp(v, min, max))
+                        local f = (value - min) / (max - min)
                         Fill.Size       = UDim2.new(f, 0, 1, 0)
                         Handle.Position = UDim2.new(f, -7, 0.5, -7)
                         ValLbl.Text     = tostring(value) .. suffix
