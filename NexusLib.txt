@@ -9,31 +9,6 @@
     NexusUI  ·  Version 3.0.0
     Inspired by WindUI by Footagesus
     License: MIT
-
-    USAGE:
-        local Nexus = loadstring(game:HttpGet("..."))()
-        local Window = Nexus:CreateWindow({
-            Title    = "My Script",
-            SubTitle = "by you",
-            Theme    = "Dark",
-            Acrylic  = true,
-            Icon     = "zap",
-            ToggleKey = Enum.KeyCode.RightShift,
-            Debug    = false,
-        })
-        local Tab = Window:AddTab("Home", "house")
-        local Sec = Tab:AddSection("General")
-        Sec:AddButton({ Label="Heal", Icon="heart", Tooltip="Heal the player", Callback=function() end })
-        Sec:AddToggle({ Label="God Mode", Default=false, Callback=function(v) end })
-        Sec:AddSlider({ Label="Speed", Min=0, Max=500, Default=16, Suffix=" stud/s", Callback=function(v) end })
-        Sec:AddDropdown({ Label="Team", Options={"Red","Blue"}, Callback=function(v) end })
-        Sec:AddColorPicker({ Label="Color", Default=Color3.fromRGB(255,100,50), Callback=function(v) end })
-        Sec:AddTextInput({ Label="Name", Placeholder="Enter...", Callback=function(v) end })
-        Sec:AddKeybind({ Label="Sprint", Default=Enum.KeyCode.LeftShift, Callback=function(k) end })
-        Sec:AddCheckbox({ Label="Auto Farm", Default=true, Callback=function(v) end })
-        Sec:AddParagraph({ Title="Info", Body="NexusUI v3.0 loaded." })
-        Window:Notify({ Title="Ready", Body="Script loaded!", Type="success", Duration=5 })
-        Window:SetTheme("Midnight")
 ]]
 
 -- ═══════════════════════════════════════════════════════════════
