@@ -6,9 +6,18 @@
     ██║ ╚████║███████╗██╔╝ ██╗╚██████╔╝███████║    ╚██████╔╝██║
     ╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝     ╚═════╝ ╚═╝
 
-    NexusUI  ·  Version 3.0.0
+    NexusUI  ·  Version 3.0.1
     Inspired by WindUI by Footagesus
     License: MIT
+
+    FIXES IN 3.0.1:
+      ✦ CanvasGroup instead of Frame for window (GroupTransparency support)
+      ✦ Removed ClipsDescendants from CanvasGroup (always true warning)
+      ✦ Toggle/Checkbox callbacks wrapped in pcall (no more concat boolean error)
+      ✦ Title + subtitle use UIListLayout vertical stack (no overlap)
+      ✦ Notification title/body use UIListLayout vertical stack (no overlap)
+      ✦ Slider Step support (snap to grid)
+
 ]]
 
 -- ═══════════════════════════════════════════════════════════════
@@ -23,7 +32,7 @@ local RunService       = game:GetService("RunService")
 local LocalPlayer = Players.LocalPlayer
 
 -- ═══════════════════════════════════════════════════════════════
---  ICONS  (Footagesus/Icons — Lucide set)
+--  ICONS
 -- ═══════════════════════════════════════════════════════════════
 
 local IconLib = nil
@@ -56,170 +65,170 @@ local function NewIcon(name, size, parent, color)
 end
 
 -- ═══════════════════════════════════════════════════════════════
---  THEME SYSTEM
+--  THEMES
 -- ═══════════════════════════════════════════════════════════════
 
 local ThemeDefs = {
     Dark = {
-        Primary        = Color3.fromHex("#6366f1"),
-        PrimaryHover   = Color3.fromHex("#818cf8"),
-        PrimaryText    = Color3.fromHex("#ffffff"),
-        Background     = Color3.fromHex("#0f0f13"),
-        BackgroundDeep = Color3.fromHex("#09090c"),
-        Surface        = Color3.fromHex("#18181f"),
-        SurfaceAlt     = Color3.fromHex("#222230"),
-        SurfaceHover   = Color3.fromHex("#2a2a3a"),
-        Border         = Color3.fromHex("#2e2e42"),
-        BorderLight    = Color3.fromHex("#3a3a52"),
-        Text           = Color3.fromHex("#e8e8f5"),
-        TextSub        = Color3.fromHex("#8888a8"),
-        TextMuted      = Color3.fromHex("#55556a"),
-        Icon           = Color3.fromHex("#9090b8"),
-        Close          = Color3.fromHex("#ef4444"),
-        Minimize       = Color3.fromHex("#f59e0b"),
-        ToggleOn       = Color3.fromHex("#6366f1"),
-        ToggleOff      = Color3.fromHex("#2e2e42"),
-        SliderFill     = Color3.fromHex("#6366f1"),
-        SliderTrack    = Color3.fromHex("#2e2e42"),
-        NotifBg        = Color3.fromHex("#1a1a24"),
-        Sidebar        = Color3.fromHex("#111118"),
-        SidebarActive  = Color3.fromHex("#6366f1"),
-        SidebarInactive= Color3.fromHex("#18181f"),
+        Primary         = Color3.fromHex("#6366f1"),
+        PrimaryHover    = Color3.fromHex("#818cf8"),
+        PrimaryText     = Color3.fromHex("#ffffff"),
+        Background      = Color3.fromHex("#0f0f13"),
+        BackgroundDeep  = Color3.fromHex("#09090c"),
+        Surface         = Color3.fromHex("#18181f"),
+        SurfaceAlt      = Color3.fromHex("#222230"),
+        SurfaceHover    = Color3.fromHex("#2a2a3a"),
+        Border          = Color3.fromHex("#2e2e42"),
+        BorderLight     = Color3.fromHex("#3a3a52"),
+        Text            = Color3.fromHex("#e8e8f5"),
+        TextSub         = Color3.fromHex("#8888a8"),
+        TextMuted       = Color3.fromHex("#55556a"),
+        Icon            = Color3.fromHex("#9090b8"),
+        Close           = Color3.fromHex("#ef4444"),
+        Minimize        = Color3.fromHex("#f59e0b"),
+        ToggleOn        = Color3.fromHex("#6366f1"),
+        ToggleOff       = Color3.fromHex("#2e2e42"),
+        SliderFill      = Color3.fromHex("#6366f1"),
+        SliderTrack     = Color3.fromHex("#2e2e42"),
+        NotifBg         = Color3.fromHex("#1a1a24"),
+        Sidebar         = Color3.fromHex("#111118"),
+        SidebarActive   = Color3.fromHex("#6366f1"),
+        SidebarInactive = Color3.fromHex("#18181f"),
     },
     Light = {
-        Primary        = Color3.fromHex("#6366f1"),
-        PrimaryHover   = Color3.fromHex("#4f46e5"),
-        PrimaryText    = Color3.fromHex("#ffffff"),
-        Background     = Color3.fromHex("#f4f4f8"),
-        BackgroundDeep = Color3.fromHex("#e8e8f0"),
-        Surface        = Color3.fromHex("#ffffff"),
-        SurfaceAlt     = Color3.fromHex("#f0f0f8"),
-        SurfaceHover   = Color3.fromHex("#e4e4f0"),
-        Border         = Color3.fromHex("#d4d4e4"),
-        BorderLight    = Color3.fromHex("#e0e0f0"),
-        Text           = Color3.fromHex("#111128"),
-        TextSub        = Color3.fromHex("#6060a0"),
-        TextMuted      = Color3.fromHex("#a0a0c8"),
-        Icon           = Color3.fromHex("#8080b0"),
-        Close          = Color3.fromHex("#ef4444"),
-        Minimize       = Color3.fromHex("#f59e0b"),
-        ToggleOn       = Color3.fromHex("#6366f1"),
-        ToggleOff      = Color3.fromHex("#d4d4e4"),
-        SliderFill     = Color3.fromHex("#6366f1"),
-        SliderTrack    = Color3.fromHex("#d4d4e4"),
-        NotifBg        = Color3.fromHex("#ffffff"),
-        Sidebar        = Color3.fromHex("#eaeaf4"),
-        SidebarActive  = Color3.fromHex("#6366f1"),
-        SidebarInactive= Color3.fromHex("#ffffff"),
+        Primary         = Color3.fromHex("#6366f1"),
+        PrimaryHover    = Color3.fromHex("#4f46e5"),
+        PrimaryText     = Color3.fromHex("#ffffff"),
+        Background      = Color3.fromHex("#f4f4f8"),
+        BackgroundDeep  = Color3.fromHex("#e8e8f0"),
+        Surface         = Color3.fromHex("#ffffff"),
+        SurfaceAlt      = Color3.fromHex("#f0f0f8"),
+        SurfaceHover    = Color3.fromHex("#e4e4f0"),
+        Border          = Color3.fromHex("#d4d4e4"),
+        BorderLight     = Color3.fromHex("#e0e0f0"),
+        Text            = Color3.fromHex("#111128"),
+        TextSub         = Color3.fromHex("#6060a0"),
+        TextMuted       = Color3.fromHex("#a0a0c8"),
+        Icon            = Color3.fromHex("#8080b0"),
+        Close           = Color3.fromHex("#ef4444"),
+        Minimize        = Color3.fromHex("#f59e0b"),
+        ToggleOn        = Color3.fromHex("#6366f1"),
+        ToggleOff       = Color3.fromHex("#d4d4e4"),
+        SliderFill      = Color3.fromHex("#6366f1"),
+        SliderTrack     = Color3.fromHex("#d4d4e4"),
+        NotifBg         = Color3.fromHex("#ffffff"),
+        Sidebar         = Color3.fromHex("#eaeaf4"),
+        SidebarActive   = Color3.fromHex("#6366f1"),
+        SidebarInactive = Color3.fromHex("#ffffff"),
     },
     Midnight = {
-        Primary        = Color3.fromHex("#a78bfa"),
-        PrimaryHover   = Color3.fromHex("#c4b5fd"),
-        PrimaryText    = Color3.fromHex("#ffffff"),
-        Background     = Color3.fromHex("#08080e"),
-        BackgroundDeep = Color3.fromHex("#040408"),
-        Surface        = Color3.fromHex("#0f0f1c"),
-        SurfaceAlt     = Color3.fromHex("#16162a"),
-        SurfaceHover   = Color3.fromHex("#1e1e38"),
-        Border         = Color3.fromHex("#252545"),
-        BorderLight    = Color3.fromHex("#303060"),
-        Text           = Color3.fromHex("#dcdcff"),
-        TextSub        = Color3.fromHex("#8888cc"),
-        TextMuted      = Color3.fromHex("#505090"),
-        Icon           = Color3.fromHex("#a0a0e0"),
-        Close          = Color3.fromHex("#f87171"),
-        Minimize       = Color3.fromHex("#fbbf24"),
-        ToggleOn       = Color3.fromHex("#a78bfa"),
-        ToggleOff      = Color3.fromHex("#252545"),
-        SliderFill     = Color3.fromHex("#a78bfa"),
-        SliderTrack    = Color3.fromHex("#252545"),
-        NotifBg        = Color3.fromHex("#10101e"),
-        Sidebar        = Color3.fromHex("#0a0a14"),
-        SidebarActive  = Color3.fromHex("#a78bfa"),
-        SidebarInactive= Color3.fromHex("#0f0f1c"),
+        Primary         = Color3.fromHex("#a78bfa"),
+        PrimaryHover    = Color3.fromHex("#c4b5fd"),
+        PrimaryText     = Color3.fromHex("#ffffff"),
+        Background      = Color3.fromHex("#08080e"),
+        BackgroundDeep  = Color3.fromHex("#040408"),
+        Surface         = Color3.fromHex("#0f0f1c"),
+        SurfaceAlt      = Color3.fromHex("#16162a"),
+        SurfaceHover    = Color3.fromHex("#1e1e38"),
+        Border          = Color3.fromHex("#252545"),
+        BorderLight     = Color3.fromHex("#303060"),
+        Text            = Color3.fromHex("#dcdcff"),
+        TextSub         = Color3.fromHex("#8888cc"),
+        TextMuted       = Color3.fromHex("#505090"),
+        Icon            = Color3.fromHex("#a0a0e0"),
+        Close           = Color3.fromHex("#f87171"),
+        Minimize        = Color3.fromHex("#fbbf24"),
+        ToggleOn        = Color3.fromHex("#a78bfa"),
+        ToggleOff       = Color3.fromHex("#252545"),
+        SliderFill      = Color3.fromHex("#a78bfa"),
+        SliderTrack     = Color3.fromHex("#252545"),
+        NotifBg         = Color3.fromHex("#10101e"),
+        Sidebar         = Color3.fromHex("#0a0a14"),
+        SidebarActive   = Color3.fromHex("#a78bfa"),
+        SidebarInactive = Color3.fromHex("#0f0f1c"),
     },
     Ocean = {
-        Primary        = Color3.fromHex("#0ea5e9"),
-        PrimaryHover   = Color3.fromHex("#38bdf8"),
-        PrimaryText    = Color3.fromHex("#ffffff"),
-        Background     = Color3.fromHex("#070d14"),
-        BackgroundDeep = Color3.fromHex("#04080d"),
-        Surface        = Color3.fromHex("#0d1520"),
-        SurfaceAlt     = Color3.fromHex("#121e2e"),
-        SurfaceHover   = Color3.fromHex("#18263c"),
-        Border         = Color3.fromHex("#1e3048"),
-        BorderLight    = Color3.fromHex("#264060"),
-        Text           = Color3.fromHex("#cce8ff"),
-        TextSub        = Color3.fromHex("#6699cc"),
-        TextMuted      = Color3.fromHex("#335577"),
-        Icon           = Color3.fromHex("#7ab8e0"),
-        Close          = Color3.fromHex("#f87171"),
-        Minimize       = Color3.fromHex("#fbbf24"),
-        ToggleOn       = Color3.fromHex("#0ea5e9"),
-        ToggleOff      = Color3.fromHex("#1e3048"),
-        SliderFill     = Color3.fromHex("#0ea5e9"),
-        SliderTrack    = Color3.fromHex("#1e3048"),
-        NotifBg        = Color3.fromHex("#0a1420"),
-        Sidebar        = Color3.fromHex("#060c14"),
-        SidebarActive  = Color3.fromHex("#0ea5e9"),
-        SidebarInactive= Color3.fromHex("#0d1520"),
+        Primary         = Color3.fromHex("#0ea5e9"),
+        PrimaryHover    = Color3.fromHex("#38bdf8"),
+        PrimaryText     = Color3.fromHex("#ffffff"),
+        Background      = Color3.fromHex("#070d14"),
+        BackgroundDeep  = Color3.fromHex("#04080d"),
+        Surface         = Color3.fromHex("#0d1520"),
+        SurfaceAlt      = Color3.fromHex("#121e2e"),
+        SurfaceHover    = Color3.fromHex("#18263c"),
+        Border          = Color3.fromHex("#1e3048"),
+        BorderLight     = Color3.fromHex("#264060"),
+        Text            = Color3.fromHex("#cce8ff"),
+        TextSub         = Color3.fromHex("#6699cc"),
+        TextMuted       = Color3.fromHex("#335577"),
+        Icon            = Color3.fromHex("#7ab8e0"),
+        Close           = Color3.fromHex("#f87171"),
+        Minimize        = Color3.fromHex("#fbbf24"),
+        ToggleOn        = Color3.fromHex("#0ea5e9"),
+        ToggleOff       = Color3.fromHex("#1e3048"),
+        SliderFill      = Color3.fromHex("#0ea5e9"),
+        SliderTrack     = Color3.fromHex("#1e3048"),
+        NotifBg         = Color3.fromHex("#0a1420"),
+        Sidebar         = Color3.fromHex("#060c14"),
+        SidebarActive   = Color3.fromHex("#0ea5e9"),
+        SidebarInactive = Color3.fromHex("#0d1520"),
     },
     Rose = {
-        Primary        = Color3.fromHex("#f43f5e"),
-        PrimaryHover   = Color3.fromHex("#fb7185"),
-        PrimaryText    = Color3.fromHex("#ffffff"),
-        Background     = Color3.fromHex("#110810"),
-        BackgroundDeep = Color3.fromHex("#0a0508"),
-        Surface        = Color3.fromHex("#1a0e18"),
-        SurfaceAlt     = Color3.fromHex("#221420"),
-        SurfaceHover   = Color3.fromHex("#2c1a28"),
-        Border         = Color3.fromHex("#3a1e36"),
-        BorderLight    = Color3.fromHex("#4a2848"),
-        Text           = Color3.fromHex("#fce8f0"),
-        TextSub        = Color3.fromHex("#c080a8"),
-        TextMuted      = Color3.fromHex("#804060"),
-        Icon           = Color3.fromHex("#d880b0"),
-        Close          = Color3.fromHex("#f87171"),
-        Minimize       = Color3.fromHex("#fbbf24"),
-        ToggleOn       = Color3.fromHex("#f43f5e"),
-        ToggleOff      = Color3.fromHex("#3a1e36"),
-        SliderFill     = Color3.fromHex("#f43f5e"),
-        SliderTrack    = Color3.fromHex("#3a1e36"),
-        NotifBg        = Color3.fromHex("#160c14"),
-        Sidebar        = Color3.fromHex("#0e060c"),
-        SidebarActive  = Color3.fromHex("#f43f5e"),
-        SidebarInactive= Color3.fromHex("#1a0e18"),
+        Primary         = Color3.fromHex("#f43f5e"),
+        PrimaryHover    = Color3.fromHex("#fb7185"),
+        PrimaryText     = Color3.fromHex("#ffffff"),
+        Background      = Color3.fromHex("#110810"),
+        BackgroundDeep  = Color3.fromHex("#0a0508"),
+        Surface         = Color3.fromHex("#1a0e18"),
+        SurfaceAlt      = Color3.fromHex("#221420"),
+        SurfaceHover    = Color3.fromHex("#2c1a28"),
+        Border          = Color3.fromHex("#3a1e36"),
+        BorderLight     = Color3.fromHex("#4a2848"),
+        Text            = Color3.fromHex("#fce8f0"),
+        TextSub         = Color3.fromHex("#c080a8"),
+        TextMuted       = Color3.fromHex("#804060"),
+        Icon            = Color3.fromHex("#d880b0"),
+        Close           = Color3.fromHex("#f87171"),
+        Minimize        = Color3.fromHex("#fbbf24"),
+        ToggleOn        = Color3.fromHex("#f43f5e"),
+        ToggleOff       = Color3.fromHex("#3a1e36"),
+        SliderFill      = Color3.fromHex("#f43f5e"),
+        SliderTrack     = Color3.fromHex("#3a1e36"),
+        NotifBg         = Color3.fromHex("#160c14"),
+        Sidebar         = Color3.fromHex("#0e060c"),
+        SidebarActive   = Color3.fromHex("#f43f5e"),
+        SidebarInactive = Color3.fromHex("#1a0e18"),
     },
     Emerald = {
-        Primary        = Color3.fromHex("#10b981"),
-        PrimaryHover   = Color3.fromHex("#34d399"),
-        PrimaryText    = Color3.fromHex("#ffffff"),
-        Background     = Color3.fromHex("#070f0c"),
-        BackgroundDeep = Color3.fromHex("#040a07"),
-        Surface        = Color3.fromHex("#0d1812"),
-        SurfaceAlt     = Color3.fromHex("#122018"),
-        SurfaceHover   = Color3.fromHex("#182a20"),
-        Border         = Color3.fromHex("#1c3428"),
-        BorderLight    = Color3.fromHex("#244436"),
-        Text           = Color3.fromHex("#d0f0e4"),
-        TextSub        = Color3.fromHex("#60c090"),
-        TextMuted      = Color3.fromHex("#306048"),
-        Icon           = Color3.fromHex("#60d0a0"),
-        Close          = Color3.fromHex("#f87171"),
-        Minimize       = Color3.fromHex("#fbbf24"),
-        ToggleOn       = Color3.fromHex("#10b981"),
-        ToggleOff      = Color3.fromHex("#1c3428"),
-        SliderFill     = Color3.fromHex("#10b981"),
-        SliderTrack    = Color3.fromHex("#1c3428"),
-        NotifBg        = Color3.fromHex("#0a140e"),
-        Sidebar        = Color3.fromHex("#060c08"),
-        SidebarActive  = Color3.fromHex("#10b981"),
-        SidebarInactive= Color3.fromHex("#0d1812"),
+        Primary         = Color3.fromHex("#10b981"),
+        PrimaryHover    = Color3.fromHex("#34d399"),
+        PrimaryText     = Color3.fromHex("#ffffff"),
+        Background      = Color3.fromHex("#070f0c"),
+        BackgroundDeep  = Color3.fromHex("#040a07"),
+        Surface         = Color3.fromHex("#0d1812"),
+        SurfaceAlt      = Color3.fromHex("#122018"),
+        SurfaceHover    = Color3.fromHex("#182a20"),
+        Border          = Color3.fromHex("#1c3428"),
+        BorderLight     = Color3.fromHex("#244436"),
+        Text            = Color3.fromHex("#d0f0e4"),
+        TextSub         = Color3.fromHex("#60c090"),
+        TextMuted       = Color3.fromHex("#306048"),
+        Icon            = Color3.fromHex("#60d0a0"),
+        Close           = Color3.fromHex("#f87171"),
+        Minimize        = Color3.fromHex("#fbbf24"),
+        ToggleOn        = Color3.fromHex("#10b981"),
+        ToggleOff       = Color3.fromHex("#1c3428"),
+        SliderFill      = Color3.fromHex("#10b981"),
+        SliderTrack     = Color3.fromHex("#1c3428"),
+        NotifBg         = Color3.fromHex("#0a140e"),
+        Sidebar         = Color3.fromHex("#060c08"),
+        SidebarActive   = Color3.fromHex("#10b981"),
+        SidebarInactive = Color3.fromHex("#0d1812"),
     },
 }
 
 -- ═══════════════════════════════════════════════════════════════
---  THEME OBJECT REGISTRY
+--  THEME REGISTRY
 -- ═══════════════════════════════════════════════════════════════
 
 local ThemeObjects = {}
@@ -228,7 +237,7 @@ local CurrentTheme = ThemeDefs.Dark
 local function RegisterTheme(obj, prop, colorKey)
     table.insert(ThemeObjects, { obj = obj, prop = prop, key = colorKey })
     local c = CurrentTheme[colorKey]
-    if c then obj[prop] = c end
+    if c then pcall(function() obj[prop] = c end) end
     return obj
 end
 
@@ -278,7 +287,7 @@ end
 
 local function Stroke(parent, color, thickness, trans)
     return New("UIStroke", {
-        Color        = color or Color3.fromRGB(255,255,255),
+        Color        = color or Color3.fromRGB(255, 255, 255),
         Thickness    = thickness or 1,
         Transparency = trans or 0,
         Parent       = parent,
@@ -328,7 +337,7 @@ local function Draggable(handle, target)
 end
 
 -- ═══════════════════════════════════════════════════════════════
---  TOOLTIP SYSTEM
+--  TOOLTIP
 -- ═══════════════════════════════════════════════════════════════
 
 local TooltipFrame = nil
@@ -377,7 +386,7 @@ local function AttachTooltip(element, text)
 end
 
 -- ═══════════════════════════════════════════════════════════════
---  SEARCH SYSTEM
+--  SEARCH
 -- ═══════════════════════════════════════════════════════════════
 
 local SearchRegistry = {}
@@ -397,7 +406,7 @@ local function DoSearch(query)
 end
 
 -- ═══════════════════════════════════════════════════════════════
---  NEXUS UI  ·  MAIN LIBRARY
+--  NEXUS UI
 -- ═══════════════════════════════════════════════════════════════
 
 local NexusUI = {}
@@ -429,7 +438,7 @@ function NexusUI:CreateWindow(cfg)
 
     InitTooltip(ScreenGui)
 
-    -- ── Notification container ─────────────────────────────
+    -- ── Notification holder ────────────────────────────────
     local NotifHolder = New("Frame", {
         Size                   = UDim2.fromOffset(320, 0),
         Position               = UDim2.new(1, -330, 1, -10),
@@ -446,16 +455,15 @@ function NexusUI:CreateWindow(cfg)
         Parent            = NotifHolder,
     })
 
-    -- ── Window shell ───────────────────────────────────────
+    -- ── Window (CanvasGroup for GroupTransparency support) ──
     local Win = New("CanvasGroup", {
-        Name             = "Window",
-        Size             = UDim2.fromOffset(660, 490),
-        Position         = UDim2.new(0.5, -330, 0.5, -245),
-        BackgroundColor3 = T.Background,
-        BorderSizePixel  = 0,
+        Name              = "Window",
+        Size              = UDim2.fromOffset(660, 490),
+        Position          = UDim2.new(0.5, -330, 0.5, -245),
+        BackgroundColor3  = T.Background,
+        BorderSizePixel   = 0,
         GroupTransparency = 0,
-        ClipsDescendants = false,
-        Parent           = ScreenGui,
+        Parent            = ScreenGui,
     })
     RegisterTheme(Win, "BackgroundColor3", "Background")
     Corner(Win, 14)
@@ -476,7 +484,7 @@ function NexusUI:CreateWindow(cfg)
         Parent                 = Win,
     })
 
-    -- Acrylic noise overlay
+    -- Acrylic noise
     if cfg.Acrylic then
         New("ImageLabel", {
             Size                   = UDim2.new(1, 0, 1, 0),
@@ -501,6 +509,8 @@ function NexusUI:CreateWindow(cfg)
     })
     RegisterTheme(Topbar, "BackgroundColor3", "BackgroundDeep")
     Corner(Topbar, 14)
+
+    -- Fill bottom corners of topbar
     local TopFill = New("Frame", {
         Size             = UDim2.new(1, 0, 0.5, 0),
         Position         = UDim2.new(0, 0, 0.5, 0),
@@ -511,6 +521,7 @@ function NexusUI:CreateWindow(cfg)
     })
     RegisterTheme(TopFill, "BackgroundColor3", "BackgroundDeep")
 
+    -- Bottom border line
     local TopLine = New("Frame", {
         Size             = UDim2.new(1, 0, 0, 1),
         Position         = UDim2.new(0, 0, 1, -1),
@@ -533,32 +544,48 @@ function NexusUI:CreateWindow(cfg)
         end
     end
 
-    local TitleLbl = New("TextLabel", {
+    -- ✅ FIX: Title + subtitle in proper vertical stack (no overlap)
+    local TitleBlock = New("Frame", {
         Size                   = UDim2.fromOffset(260, 50),
         Position               = UDim2.fromOffset(topX, 0),
+        BackgroundTransparency = 1,
+        ZIndex                 = 6,
+        Parent                 = Topbar,
+    })
+    New("UIListLayout", {
+        Padding           = UDim.new(0, 1),
+        FillDirection     = Enum.FillDirection.Vertical,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+        SortOrder         = Enum.SortOrder.LayoutOrder,
+        Parent            = TitleBlock,
+    })
+
+    local TitleLbl = New("TextLabel", {
+        Size                   = UDim2.new(1, 0, 0, 20),
         BackgroundTransparency = 1,
         Text                   = title,
         TextColor3             = T.Text,
         Font                   = Enum.Font.GothamBold,
         TextSize               = 15,
         TextXAlignment         = Enum.TextXAlignment.Left,
+        LayoutOrder            = 1,
         ZIndex                 = 6,
-        Parent                 = Topbar,
+        Parent                 = TitleBlock,
     })
     RegisterTheme(TitleLbl, "TextColor3", "Text")
 
     if subtitle ~= "" then
         local SubLbl = New("TextLabel", {
-            Size                   = UDim2.fromOffset(260, 50),
-            Position               = UDim2.fromOffset(topX + 2, 4),
+            Size                   = UDim2.new(1, 0, 0, 14),
             BackgroundTransparency = 1,
             Text                   = subtitle,
             TextColor3             = T.TextSub,
             Font                   = Enum.Font.Gotham,
             TextSize               = 11,
             TextXAlignment         = Enum.TextXAlignment.Left,
+            LayoutOrder            = 2,
             ZIndex                 = 6,
-            Parent                 = Topbar,
+            Parent                 = TitleBlock,
         })
         RegisterTheme(SubLbl, "TextColor3", "TextSub")
     end
@@ -597,7 +624,7 @@ function NexusUI:CreateWindow(cfg)
         DoSearch(SearchBox.Text)
     end)
 
-    -- Window control buttons
+    -- Window control dots
     local function MkBtn(xOff, colorKey)
         local b = New("TextButton", {
             Size             = UDim2.fromOffset(13, 13),
@@ -611,14 +638,14 @@ function NexusUI:CreateWindow(cfg)
         })
         Corner(b, 7)
         RegisterTheme(b, "BackgroundColor3", colorKey)
-        b.MouseEnter:Connect(function() Tween(b, { Size = UDim2.fromOffset(15, 15) }, 0.1) end)
-        b.MouseLeave:Connect(function() Tween(b, { Size = UDim2.fromOffset(13, 13) }, 0.1) end)
+        b.MouseEnter:Connect(function() Tween(b, { Size = UDim2.fromOffset(15,15) }, 0.1) end)
+        b.MouseLeave:Connect(function() Tween(b, { Size = UDim2.fromOffset(13,13) }, 0.1) end)
         return b
     end
 
-    local CloseBtn    = MkBtn(-28, "Close")
-    local MinBtn      = MkBtn(-50, "Minimize")
-    local HideBtn     = MkBtn(-72, "ToggleOn")
+    local CloseBtn = MkBtn(-28, "Close")
+    local MinBtn   = MkBtn(-50, "Minimize")
+    local HideBtn  = MkBtn(-72, "ToggleOn")
 
     Draggable(Topbar, Win)
 
@@ -706,13 +733,14 @@ function NexusUI:CreateWindow(cfg)
     Corner(MobileBtn, 23)
 
     -- ── State ──────────────────────────────────────────────
-    local Window      = {}
-    local ActivePage  = nil
-    local TabBtns     = {}
-    local TabPages    = {}
-    local Minimized   = false
-    local Visible     = true
+    local Window     = {}
+    local ActivePage = nil
+    local TabBtns    = {}
+    local TabPages   = {}
+    local Minimized  = false
+    local Visible    = true
 
+    -- ✅ FIX: SetVisible uses CanvasGroup.GroupTransparency correctly
     local function SetVisible(v)
         Visible = v
         Win.Visible = true
@@ -733,11 +761,10 @@ function NexusUI:CreateWindow(cfg)
         }, 0.28, Enum.EasingStyle.Quart)
     end
 
+    -- ✅ FIX: Close uses GroupTransparency on CanvasGroup
     CloseBtn.MouseButton1Click:Connect(function()
         Tween(Win, { GroupTransparency = 1 }, 0.18)
-        task.delay(0.2, function()
-            ScreenGui:Destroy()
-        end)
+        task.delay(0.2, function() ScreenGui:Destroy() end)
     end)
     MinBtn.MouseButton1Click:Connect(function() SetMinimized(not Minimized) end)
     HideBtn.MouseButton1Click:Connect(ToggleVis)
@@ -750,13 +777,19 @@ function NexusUI:CreateWindow(cfg)
 
     local function SafeCall(fn, ...)
         if not fn then return end
+        local args = { ... }
         if debugMode then
-            local ok, err = pcall(fn, ...)
+            local ok, err = pcall(fn, table.unpack(args))
             if not ok then
-                Window:Notify({ Title = "Debug Error", Body = tostring(err), Type = "error", Duration = 8 })
+                Window:Notify({
+                    Title    = "Debug Error",
+                    Body     = tostring(err),
+                    Type     = "error",
+                    Duration = 8,
+                })
             end
         else
-            fn(...)
+            pcall(fn, table.unpack(args))
         end
     end
 
@@ -969,9 +1002,9 @@ function NexusUI:CreateWindow(cfg)
 
             local Section = {}
 
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             --  BUTTON
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             function Section:AddButton(c)
                 c = c or {}
                 local frame = ElemFrame(38)
@@ -1032,14 +1065,14 @@ function NexusUI:CreateWindow(cfg)
                 end)
             end
 
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             --  TOGGLE
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             function Section:AddToggle(c)
                 c = c or {}
                 local frame = ElemFrame(38)
                 RegisterSearch(frame, c.Label or "toggle")
-                local state = c.Default or false
+                local state = c.Default == true  -- ✅ FIX: force clean boolean
 
                 ElemLabel(frame, c.Label or "Toggle", 10)
 
@@ -1063,11 +1096,17 @@ function NexusUI:CreateWindow(cfg)
                 })
                 Corner(Thumb, 9)
 
+                -- ✅ FIX: Safe state setter with pcall on callback
                 local function SetState(v)
-                    state = v
+                    state = v == true  -- always a clean boolean
                     Tween(Track, { BackgroundColor3 = state and T.ToggleOn or T.ToggleOff }, 0.15)
                     Tween(Thumb, { Position = UDim2.fromOffset(state and 23 or 3, 3) }, 0.15)
-                    SafeCall(c.Callback, state)
+                    if c.Callback then
+                        local ok, err = pcall(c.Callback, state)
+                        if not ok then
+                            warn("[NexusUI] Toggle '" .. tostring(c.Label) .. "' callback error: " .. tostring(err))
+                        end
+                    end
                 end
 
                 if c.Tooltip then AttachTooltip(frame, c.Tooltip) end
@@ -1092,14 +1131,14 @@ function NexusUI:CreateWindow(cfg)
                 return ctrl
             end
 
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             --  CHECKBOX
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             function Section:AddCheckbox(c)
                 c = c or {}
                 local frame = ElemFrame(38)
                 RegisterSearch(frame, c.Label or "checkbox")
-                local state = c.Default or false
+                local state = c.Default == true  -- ✅ FIX: force clean boolean
 
                 ElemLabel(frame, c.Label or "Checkbox", 40)
 
@@ -1126,12 +1165,18 @@ function NexusUI:CreateWindow(cfg)
                     Parent                 = Box,
                 })
 
+                -- ✅ FIX: Safe state setter with pcall on callback
                 local function SetState(v)
-                    state = v
+                    state = v == true  -- always a clean boolean
                     Tween(Box, { BackgroundColor3 = state and T.Primary or T.ToggleOff }, 0.15)
-                    BoxStroke.Color   = state and T.Primary or T.Border
-                    Check.Visible     = state
-                    SafeCall(c.Callback, state)
+                    BoxStroke.Color = state and T.Primary or T.Border
+                    Check.Visible   = state
+                    if c.Callback then
+                        local ok, err = pcall(c.Callback, state)
+                        if not ok then
+                            warn("[NexusUI] Checkbox '" .. tostring(c.Label) .. "' callback error: " .. tostring(err))
+                        end
+                    end
                 end
 
                 if c.Tooltip then AttachTooltip(frame, c.Tooltip) end
@@ -1148,33 +1193,30 @@ function NexusUI:CreateWindow(cfg)
                 return { SetValue = SetState, GetValue = function() return state end }
             end
 
-            -- ────────────────────────────────────────────
-            --  SLIDER
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
+            --  SLIDER  (with Step support)
+            -- ──────────────────────────────────────────
             function Section:AddSlider(c)
                 c = c or {}
                 local frame  = ElemFrame(54)
                 RegisterSearch(frame, c.Label or "slider")
-                local min    = c.Min     or 0
-                local max    = c.Max     or 100
-                local step   = c.Step    or 1        -- ← NEW: how much each drag tick changes
-                local value  = math.clamp(c.Default or min, min, max)
-                local suffix = c.Suffix  or ""
+                local min    = c.Min    or 0
+                local max    = c.Max    or 100
+                local step   = c.Step   or 1
+                local suffix = c.Suffix or ""
 
-                -- ── Snap value to step grid ───────────────────────────
+                -- Snap value to step grid
                 local function SnapToStep(v)
                     if step <= 0 then return v end
-                    local snapped = math.floor((v - min) / step + 0.5) * step + min
-                    snapped = math.clamp(snapped, min, max)
-                    -- Round to avoid floating point drift (e.g. 0.30000000004)
+                    local snapped  = math.floor((v - min) / step + 0.5) * step + min
+                    snapped        = math.clamp(snapped, min, max)
                     local decimals = math.max(0, math.ceil(-math.log10(step)))
                     local factor   = 10 ^ decimals
                     return math.floor(snapped * factor + 0.5) / factor
                 end
 
-                value = SnapToStep(value)
+                local value = SnapToStep(math.clamp(c.Default or min, min, max))
 
-                -- ── Top row ───────────────────────────────────────────
                 local TopRow = New("Frame", {
                     Size                   = UDim2.new(1, -20, 0, 20),
                     Position               = UDim2.fromOffset(10, 7),
@@ -1209,7 +1251,6 @@ function NexusUI:CreateWindow(cfg)
                 })
                 RegisterTheme(ValLbl, "TextColor3", "Primary")
 
-                -- ── Click value label → type a number ────────────────
                 local editActive = false
                 local ValBtn = New("TextButton", {
                     Size                   = UDim2.new(0.3, 0, 1, 0),
@@ -1266,7 +1307,6 @@ function NexusUI:CreateWindow(cfg)
                     EditBox:CaptureFocus()
                 end)
 
-                -- ── Track ─────────────────────────────────────────────
                 local Track = New("Frame", {
                     Size             = UDim2.new(1, -20, 0, 5),
                     Position         = UDim2.fromOffset(10, 37),
@@ -1299,13 +1339,11 @@ function NexusUI:CreateWindow(cfg)
                 Corner(Handle, 8)
                 Stroke(Handle, T.Primary, 2)
 
-                -- ── Drag logic ────────────────────────────────────────
                 local dragging = false
 
                 local function UpdateSlider(x)
                     local pct  = math.clamp((x - Track.AbsolutePosition.X) / Track.AbsoluteSize.X, 0, 1)
-                    local raw  = min + (max - min) * pct
-                    value      = SnapToStep(raw)          -- ← snaps to step
+                    value      = SnapToStep(min + (max - min) * pct)
                     local fpct = (value - min) / (max - min)
                     Fill.Size       = UDim2.new(fpct, 0, 1, 0)
                     Handle.Position = UDim2.new(fpct, -7, 0.5, -7)
@@ -1353,9 +1391,9 @@ function NexusUI:CreateWindow(cfg)
                 }
             end
 
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             --  DROPDOWN
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             function Section:AddDropdown(c)
                 c = c or {}
                 local frame    = ElemFrame(38)
@@ -1431,7 +1469,7 @@ function NexusUI:CreateWindow(cfg)
                         SafeCall(c.Callback, selected)
                     end)
                     ob.MouseEnter:Connect(function() Tween(ob, { BackgroundColor3 = T.SurfaceHover }, 0.1) end)
-                    ob.MouseLeave:Connect(function() Tween(ob, { BackgroundColor3 = T.SurfaceAlt }, 0.1) end)
+                    ob.MouseLeave:Connect(function() Tween(ob, { BackgroundColor3 = T.SurfaceAlt  }, 0.1) end)
                 end
 
                 SelBtn.MouseButton1Click:Connect(function()
@@ -1445,9 +1483,9 @@ function NexusUI:CreateWindow(cfg)
                 }
             end
 
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             --  TEXT INPUT
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             function Section:AddTextInput(c)
                 c = c or {}
                 local frame = ElemFrame(38)
@@ -1487,9 +1525,9 @@ function NexusUI:CreateWindow(cfg)
                 }
             end
 
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             --  KEYBIND
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             function Section:AddKeybind(c)
                 c = c or {}
                 local frame     = ElemFrame(38)
@@ -1538,9 +1576,9 @@ function NexusUI:CreateWindow(cfg)
                 }
             end
 
-            -- ────────────────────────────────────────────
-            --  COLOR PICKER  (Google-style 2D SV + hue)
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
+            --  COLOR PICKER
+            -- ──────────────────────────────────────────
             function Section:AddColorPicker(c)
                 c = c or {}
                 local frame    = ElemFrame(38)
@@ -1597,7 +1635,6 @@ function NexusUI:CreateWindow(cfg)
                 local SVC = New("Frame", { Size=UDim2.fromOffset(14,14), Position=UDim2.new(sat,-7,1-val,-7), BackgroundColor3=color, BorderSizePixel=0, ZIndex=35, Parent=SVO })
                 Corner(SVC, 7)
                 Stroke(SVC, Color3.fromRGB(255,255,255), 2)
-
                 local SVHIT = New("TextButton", { Size=UDim2.new(1,0,1,0), BackgroundTransparency=1, Text="", AutoButtonColor=false, ZIndex=37, Parent=SVO })
 
                 -- Hue bar
@@ -1624,7 +1661,9 @@ function NexusUI:CreateWindow(cfg)
                 -- Bottom row
                 local BR = New("Frame", { Size=UDim2.new(1,0,0,26), Position=UDim2.fromOffset(0,133), BackgroundTransparency=1, ZIndex=31, Parent=Panel })
                 local PS = New("Frame", { Size=UDim2.fromOffset(26,26), BackgroundColor3=color, BorderSizePixel=0, ZIndex=32, Parent=BR })
-                Corner(PS, 5); Stroke(PS, T.Border, 1)
+                Corner(PS, 5)
+                Stroke(PS, T.Border, 1)
+
                 local HL = New("TextLabel", {
                     Size             = UDim2.new(1,-34,1,0),
                     Position         = UDim2.fromOffset(34,0),
@@ -1640,7 +1679,8 @@ function NexusUI:CreateWindow(cfg)
                 })
                 RegisterTheme(HL, "BackgroundColor3", "BackgroundDeep")
                 RegisterTheme(HL, "TextColor3", "Primary")
-                Corner(HL, 5); Stroke(HL, T.Border, 1)
+                Corner(HL, 5)
+                Stroke(HL, T.Border, 1)
 
                 Panel.Size = UDim2.new(1, 0, 0, 167)
 
@@ -1708,9 +1748,9 @@ function NexusUI:CreateWindow(cfg)
                 }
             end
 
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             --  PARAGRAPH
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
             function Section:AddParagraph(c)
                 c = c or {}
                 local frame = New("Frame", {
@@ -1744,6 +1784,7 @@ function NexusUI:CreateWindow(cfg)
                     })
                     RegisterTheme(tl, "TextColor3", "Text")
                 end
+
                 local bl = New("TextLabel", {
                     Size                   = UDim2.new(1,0,0,0),
                     AutomaticSize          = Enum.AutomaticSize.Y,
@@ -1761,9 +1802,9 @@ function NexusUI:CreateWindow(cfg)
                 return frame
             end
 
-            -- ────────────────────────────────────────────
-            --  TAB SECTION  (sub-tabs inside a section)
-            -- ────────────────────────────────────────────
+            -- ──────────────────────────────────────────
+            --  TAB SECTION  (sub-tabs inside section)
+            -- ──────────────────────────────────────────
             function Section:AddTabSection(c)
                 c = c or {}
                 local tabs = c.Tabs or {}
@@ -1845,6 +1886,7 @@ function NexusUI:CreateWindow(cfg)
         Corner(NF, 10)
         Stroke(NF, nc, 1, 0.5)
 
+        -- Accent bar
         New("Frame", {
             Size             = UDim2.new(0, 3, 1, -16),
             Position         = UDim2.fromOffset(0, 8),
@@ -1854,27 +1896,45 @@ function NexusUI:CreateWindow(cfg)
             Parent           = NF,
         })
 
+        -- Icon
         local nIco = NewIcon(notifIcons[nType] or "info", 16, NF, nc)
         if nIco then
             nIco.Position = UDim2.fromOffset(14, 12)
             nIco.ZIndex   = 503
         end
 
+        -- ✅ FIX: Title + body in proper vertical stack (no overlap)
+        local NTextBlock = New("Frame", {
+            Size                   = UDim2.new(1, -22, 1, -18),
+            Position               = UDim2.fromOffset(14, 9),
+            BackgroundTransparency = 1,
+            ZIndex                 = 503,
+            Parent                 = NF,
+        })
+        New("UIListLayout", {
+            Padding           = UDim.new(0, 2),
+            FillDirection     = Enum.FillDirection.Vertical,
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            SortOrder         = Enum.SortOrder.LayoutOrder,
+            Parent            = NTextBlock,
+        })
+
         New("TextLabel", {
-            Size                   = UDim2.new(1,-50,0,20),
-            Position               = UDim2.fromOffset(14, 10),
+            Size                   = UDim2.new(1, 0, 0, 18),
             BackgroundTransparency = 1,
             Text                   = c.Title or "Notification",
             TextColor3             = T.Text,
             Font                   = Enum.Font.GothamBold,
             TextSize               = 13,
             TextXAlignment         = Enum.TextXAlignment.Left,
-            ZIndex                 = 503,
-            Parent                 = NF,
+            LayoutOrder            = 1,
+            ZIndex                 = 504,
+            Parent                 = NTextBlock,
         })
+
         New("TextLabel", {
-            Size                   = UDim2.new(1,-22,0,28),
-            Position               = UDim2.fromOffset(14, 30),
+            Size                   = UDim2.new(1, 0, 0, 0),
+            AutomaticSize          = Enum.AutomaticSize.Y,
             BackgroundTransparency = 1,
             Text                   = c.Body or "",
             TextColor3             = T.TextSub,
@@ -1882,10 +1942,12 @@ function NexusUI:CreateWindow(cfg)
             TextSize               = 12,
             TextXAlignment         = Enum.TextXAlignment.Left,
             TextWrapped            = true,
-            ZIndex                 = 503,
-            Parent                 = NF,
+            LayoutOrder            = 2,
+            ZIndex                 = 504,
+            Parent                 = NTextBlock,
         })
 
+        -- Progress bar
         local PT = New("Frame", { Size=UDim2.new(1,-16,0,2), Position=UDim2.new(0,14,1,-8), BackgroundColor3=T.SurfaceHover, BorderSizePixel=0, ZIndex=503, Parent=NF })
         Corner(PT, 1)
         local PF = New("Frame", { Size=UDim2.new(1,0,1,0), BackgroundColor3=nc, BorderSizePixel=0, ZIndex=504, Parent=PT })
@@ -1895,7 +1957,7 @@ function NexusUI:CreateWindow(cfg)
         Tween(PF, { Size = UDim2.new(0,0,1,0) }, dur, Enum.EasingStyle.Linear)
 
         task.delay(dur, function()
-            Tween(NF, { BackgroundTransparency = 1, Position = NF.Position + UDim2.fromOffset(20, 0) }, 0.3)
+            Tween(NF, { BackgroundTransparency = 1, Position = NF.Position + UDim2.fromOffset(20,0) }, 0.3)
             task.delay(0.31, function() NF:Destroy() end)
         end)
 
@@ -1903,7 +1965,7 @@ function NexusUI:CreateWindow(cfg)
     end
 
     -- ════════════════════════════════════════════════════════
-    --  SetTheme  (live animated)
+    --  SetTheme
     -- ════════════════════════════════════════════════════════
     function Window:SetTheme(name)
         local newT = ThemeDefs[name]
