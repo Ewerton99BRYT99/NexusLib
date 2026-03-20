@@ -447,12 +447,13 @@ function NexusUI:CreateWindow(cfg)
     })
 
     -- ── Window shell ───────────────────────────────────────
-    local Win = New("Frame", {
+    local Win = New("CanvasGroup", {
         Name             = "Window",
         Size             = UDim2.fromOffset(660, 490),
         Position         = UDim2.new(0.5, -330, 0.5, -245),
         BackgroundColor3 = T.Background,
         BorderSizePixel  = 0,
+        GroupTransparency = 0,
         ClipsDescendants = false,
         Parent           = ScreenGui,
     })
@@ -714,8 +715,8 @@ function NexusUI:CreateWindow(cfg)
 
     local function SetVisible(v)
         Visible = v
-        Tween(Win, { GroupTransparency = v and 0 or 1 }, 0.2)
         Win.Visible = true
+        Tween(Win, { GroupTransparency = v and 0 or 1 }, 0.2)
         if not v then
             task.delay(0.22, function()
                 if not Visible then Win.Visible = false end
@@ -734,7 +735,9 @@ function NexusUI:CreateWindow(cfg)
 
     CloseBtn.MouseButton1Click:Connect(function()
         Tween(Win, { GroupTransparency = 1 }, 0.18)
-        task.delay(0.2, function() ScreenGui:Destroy() end)
+        task.delay(0.2, function()
+            ScreenGui:Destroy()
+        end)
     end)
     MinBtn.MouseButton1Click:Connect(function() SetMinimized(not Minimized) end)
     HideBtn.MouseButton1Click:Connect(ToggleVis)
