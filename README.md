@@ -51,7 +51,7 @@ local SubTabs = Sec:AddTabSection({
 
 ## Creating a Button
 ```lua
-Sec:AddButton({
+local Button = Sec:AddButton({
     Label = "Heal", -- Title
     Icon = "heart", -- Icon (Lucide)
     Tooltip = "Heal the player", -- Description
@@ -62,9 +62,21 @@ Sec:AddButton({
 ```
 
 
+## Button SetTitle
+```lua
+Button:SetTitle("Heal Everyone")
+```
+
+
+## Button Fire
+```lua
+Button:Fire()
+```
+
+
 ## Creating a toggle
 ```lua
-Sec:AddToggle({
+local Toggle = Sec:AddToggle({
     Label = "God Mode", -- Title
     Default = false, -- Default Toggle
     Callback = function(v)
@@ -74,10 +86,30 @@ Sec:AddToggle({
 ```
 
 
+## Toggle Set Value
+```lua
+Toggle:Set(true)
+```
+
+## Toggle Set Silent Value
+```lua
+Toggle:SetSilent(true) -- Sets Toggled On/Off without firing callback
+```
+
+
+## Toggle Get Value
+```lua
+Toggle:Get()
+--[[
+    Example:
+
+    print(Toggle:Get())
+]]
+```
 
 ## Creating a CheckBox
 ```lua
-Sec:AddCheckbox({
+local Checkbox = Sec:AddCheckbox({
     Label = "Auto Farm",
     Default = false,
     Callback = function(v)
@@ -87,9 +119,29 @@ Sec:AddCheckbox({
 ```
 
 
+## Checkbox Set Value
+```lua
+Checkbox:Set(true)
+```
+
+
+## Checkbox Set Silent Value
+```lua
+Checkbox:SetSilent(false) -- Sets Toggled On/Off without firing callback
+```
+
+## Checkbox Get Value
+```lua
+Checkbox:Get()
+--[[
+    Example:
+    print(Checkbox:Get())
+]]
+```
+
 ## Creating a Color Picker
 ```lua
-Sec:AddColorPicker({
+local Colorpicker = Sec:AddColorPicker({
     Label = "Color", -- Title
     Default = Color3.fromRGB(255,100,50), -- Default Color
     Callback = function(v)
@@ -101,7 +153,7 @@ Sec:AddColorPicker({
 
 ## Creating a Slider
 ```lua
-Sec:AddSlider({
+local Slider = Sec:AddSlider({
     Label = "WalkSpeed", -- Title
     Min = 0, -- Min Value
     Max = 500, -- Max Value
@@ -114,10 +166,48 @@ Sec:AddSlider({
 })
 ```
 
+## Slider Set Value
+```lua
+Slider:Set(50)
+```
+
+## Slider Set Min Value
+```lua
+Slider:Min(20)
+```
+
+
+## Slider Set Max Value
+```lua
+Slider:Max(355)
+```
+
+
+## Slider Set Step Value
+```lua
+Slider:SetStep(0.5)
+```
+
+
+## Slider Set Range Value
+```lua
+Slider:SetRange(0, 500) -- Min, Max
+```
+
+
+## Slider Get Value
+```lua
+Slider:Get()
+--[[
+    Example:
+    print(Slider:Get())
+]]
+```
+
 
 ## Creating a Paragraph
 ```lua
-Sec:AddParagraph({
+local Paragraph = Sec:AddParagraph({
     Title = "Info", -- Title
     Body = "NexusUI v3.0 loaded." -- Description
 })
@@ -126,7 +216,7 @@ Sec:AddParagraph({
 
 ## Creating an Adaptive Input
 ```lua
-Sec:AddTextInput({
+local Input = Sec:AddTextInput({
     Label = "Name", -- Title
     Placeholder = "Enter...", -- Placeholder
     Callback = function(v)
@@ -138,7 +228,7 @@ Sec:AddTextInput({
 
 ## Creating a Keybind
 ```lua
-Sec:AddKeybind({
+local Keybind = Sec:AddKeybind({
     Label = "Sprint",
     Default = Enum.KeyCode.LeftShift,
     Callback = function(k)
@@ -149,7 +239,7 @@ Sec:AddKeybind({
 
 ## Creating a Dropdown menu
 ```lua
-Sec:AddDropdown({
+local Dropdown = Sec:AddDropdown({
     Label = "Team",
     Options = {"Red","Blue"},
     Callback = function(v)
@@ -157,6 +247,53 @@ Sec:AddDropdown({
     end
 })
 ```
+
+
+## Dropdown Select Value
+```lua
+Dropdown:Select("Grape")
+```
+
+
+## Dropdown Add Value
+```lua
+Dropdown:Add("Yellow")
+```
+
+## Dropdown Remove Value
+```lua
+Dropdown:Remove("Green")
+```
+
+
+## Dropdown Refresh Value
+```lua
+Dropdown:Refresh({ "Tomato", "Apple", "Banana" })
+```
+
+## Dropdown Clear Values
+```lua
+Dropdown:Clear()
+```
+
+## Dropdown Get Value
+```lua
+Dropdown:Get()
+--[[
+    Example:
+    print(Dropdown:Get())
+]]
+```
+
+## Dropdown Get Options
+```lua
+Dropdown:GetOptions()
+--[[
+    Example:
+    print(Dropdown:GetOptions())
+]]
+```
+
 
 
 ## Setting a Theme
