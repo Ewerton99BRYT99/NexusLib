@@ -6,18 +6,25 @@
     ██║ ╚████║███████╗██╔╝ ██╗╚██████╔╝███████║    ╚██████╔╝██║
     ╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝     ╚═════╝ ╚═╝
 
-    NexusUI  ·  Version 3.0.1
+    NexusUI  ·  Version 3.1.0
     Inspired by WindUI by Footagesus
     License: MIT
 
-    FIXES IN 3.0.1:
-      ✦ CanvasGroup instead of Frame for window (GroupTransparency support)
-      ✦ Removed ClipsDescendants from CanvasGroup (always true warning)
-      ✦ Toggle/Checkbox callbacks wrapped in pcall (no more concat boolean error)
-      ✦ Title + subtitle use UIListLayout vertical stack (no overlap)
-      ✦ Notification title/body use UIListLayout vertical stack (no overlap)
-      ✦ Slider Step support (snap to grid)
-
+    CHANGELOG 3.1.0:
+      ✦ Button:SetTitle()  Button:SetButtonText()  Button:Fire()
+      ✦ Toggle:Set()  Toggle:SetSilent()  Toggle:Get()  Toggle:Toggle()
+      ✦ Checkbox:Set()  Checkbox:SetSilent()  Checkbox:Get()  Checkbox:Toggle()
+      ✦ Slider:Set()  Slider:SetSilent()  Slider:Get()
+      ✦ Slider:Min()  Slider:Max()  Slider:SetStep()  Slider:SetRange()
+      ✦ Dropdown:Select()  Dropdown:SelectSilent()  Dropdown:Get()
+      ✦ Dropdown:Add()  Dropdown:Remove()  Dropdown:Refresh()
+      ✦ Dropdown:Clear()  Dropdown:GetOptions()
+      ✦ CanvasGroup window (GroupTransparency fixed)
+      ✦ No ClipsDescendants on CanvasGroup
+      ✦ Toggle/Checkbox callbacks pcall wrapped
+      ✦ Title + subtitle UIListLayout (no overlap)
+      ✦ Notification title/body UIListLayout (no overlap)
+      ✦ Slider Step snapping
 ]]
 
 -- ═══════════════════════════════════════════════════════════════
@@ -455,7 +462,7 @@ function NexusUI:CreateWindow(cfg)
         Parent            = NotifHolder,
     })
 
-    -- ── Window (CanvasGroup for GroupTransparency support) ──
+    -- ── Window ─────────────────────────────────────────────
     local Win = New("CanvasGroup", {
         Name              = "Window",
         Size              = UDim2.fromOffset(660, 490),
@@ -470,7 +477,6 @@ function NexusUI:CreateWindow(cfg)
     local WinStroke = Stroke(Win, T.Border, 1)
     RegisterTheme(WinStroke, "Color", "Border")
 
-    -- Drop shadow
     New("ImageLabel", {
         Size                   = UDim2.new(1, 40, 1, 40),
         Position               = UDim2.fromOffset(-20, -20),
@@ -484,7 +490,6 @@ function NexusUI:CreateWindow(cfg)
         Parent                 = Win,
     })
 
-    -- Acrylic noise
     if cfg.Acrylic then
         New("ImageLabel", {
             Size                   = UDim2.new(1, 0, 1, 0),
@@ -510,7 +515,6 @@ function NexusUI:CreateWindow(cfg)
     RegisterTheme(Topbar, "BackgroundColor3", "BackgroundDeep")
     Corner(Topbar, 14)
 
-    -- Fill bottom corners of topbar
     local TopFill = New("Frame", {
         Size             = UDim2.new(1, 0, 0.5, 0),
         Position         = UDim2.new(0, 0, 0.5, 0),
@@ -521,7 +525,6 @@ function NexusUI:CreateWindow(cfg)
     })
     RegisterTheme(TopFill, "BackgroundColor3", "BackgroundDeep")
 
-    -- Bottom border line
     local TopLine = New("Frame", {
         Size             = UDim2.new(1, 0, 0, 1),
         Position         = UDim2.new(0, 0, 1, -1),
@@ -532,7 +535,6 @@ function NexusUI:CreateWindow(cfg)
     })
     RegisterTheme(TopLine, "BackgroundColor3", "Border")
 
-    -- Title icon
     local topX = 16
     if cfg.Icon and cfg.Icon ~= "" then
         local ico = NewIcon(cfg.Icon, 18, Topbar, T.Icon)
@@ -544,7 +546,7 @@ function NexusUI:CreateWindow(cfg)
         end
     end
 
-    -- ✅ FIX: Title + subtitle in proper vertical stack (no overlap)
+    -- Title + subtitle vertical stack
     local TitleBlock = New("Frame", {
         Size                   = UDim2.fromOffset(260, 50),
         Position               = UDim2.fromOffset(topX, 0),
@@ -605,21 +607,20 @@ function NexusUI:CreateWindow(cfg)
     RegisterTheme(SBStroke, "Color", "Border")
 
     local SearchBox = New("TextBox", {
-        Size              = UDim2.new(1, -10, 1, 0),
-        Position          = UDim2.fromOffset(10, 0),
+        Size                   = UDim2.new(1, -10, 1, 0),
+        Position               = UDim2.fromOffset(10, 0),
         BackgroundTransparency = 1,
-        Text              = "",
-        PlaceholderText   = "Search elements...",
-        TextColor3        = T.Text,
-        PlaceholderColor3 = T.TextMuted,
-        Font              = Enum.Font.Gotham,
-        TextSize          = 12,
-        ClearTextOnFocus  = false,
-        ZIndex            = 7,
-        Parent            = SearchBar,
+        Text                   = "",
+        PlaceholderText        = "Search elements...",
+        TextColor3             = T.Text,
+        PlaceholderColor3      = T.TextMuted,
+        Font                   = Enum.Font.Gotham,
+        TextSize               = 12,
+        ClearTextOnFocus       = false,
+        ZIndex                 = 7,
+        Parent                 = SearchBar,
     })
     RegisterTheme(SearchBox, "TextColor3", "Text")
-
     SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
         DoSearch(SearchBox.Text)
     end)
@@ -715,7 +716,7 @@ function NexusUI:CreateWindow(cfg)
     Pad(ContentScroll, 10, 12, 12, 12)
     List(ContentScroll, 10)
 
-    -- ── Mobile toggle ──────────────────────────────────────
+    -- ── Mobile button ──────────────────────────────────────
     local MobileBtn = New("TextButton", {
         Name             = "MobileToggle",
         Size             = UDim2.fromOffset(46, 46),
@@ -740,7 +741,6 @@ function NexusUI:CreateWindow(cfg)
     local Minimized  = false
     local Visible    = true
 
-    -- ✅ FIX: SetVisible uses CanvasGroup.GroupTransparency correctly
     local function SetVisible(v)
         Visible = v
         Win.Visible = true
@@ -761,7 +761,6 @@ function NexusUI:CreateWindow(cfg)
         }, 0.28, Enum.EasingStyle.Quart)
     end
 
-    -- ✅ FIX: Close uses GroupTransparency on CanvasGroup
     CloseBtn.MouseButton1Click:Connect(function()
         Tween(Win, { GroupTransparency = 1 }, 0.18)
         task.delay(0.2, function() ScreenGui:Destroy() end)
@@ -827,7 +826,6 @@ function NexusUI:CreateWindow(cfg)
         })
         RegisterTheme(TabBtn, "BackgroundColor3", "SidebarInactive")
         Corner(TabBtn, 8)
-
         New("UIListLayout", {
             Padding           = UDim.new(0, 8),
             FillDirection     = Enum.FillDirection.Horizontal,
@@ -1030,7 +1028,19 @@ function NexusUI:CreateWindow(cfg)
                     end
                 end
 
-                ElemLabel(frame, c.Label or "Button", lx)
+                local TitleLbl = New("TextLabel", {
+                    Size                   = UDim2.new(0.6, 0, 1, 0),
+                    Position               = UDim2.fromOffset(lx, 0),
+                    BackgroundTransparency = 1,
+                    Text                   = c.Label or "Button",
+                    TextColor3             = T.Text,
+                    Font                   = Enum.Font.Gotham,
+                    TextSize               = 13,
+                    TextXAlignment         = Enum.TextXAlignment.Left,
+                    ZIndex                 = 4,
+                    Parent                 = frame,
+                })
+                RegisterTheme(TitleLbl, "TextColor3", "Text")
 
                 local ExecBtn = New("TextLabel", {
                     Size             = UDim2.fromOffset(72, 26),
@@ -1063,6 +1073,18 @@ function NexusUI:CreateWindow(cfg)
                     end)
                     SafeCall(c.Callback)
                 end)
+
+                return {
+                    SetTitle = function(v)
+                        TitleLbl.Text = tostring(v)
+                    end,
+                    SetButtonText = function(v)
+                        ExecBtn.Text = tostring(v)
+                    end,
+                    Fire = function()
+                        SafeCall(c.Callback)
+                    end,
+                }
             end
 
             -- ──────────────────────────────────────────
@@ -1072,7 +1094,7 @@ function NexusUI:CreateWindow(cfg)
                 c = c or {}
                 local frame = ElemFrame(38)
                 RegisterSearch(frame, c.Label or "toggle")
-                local state = c.Default == true  -- ✅ FIX: force clean boolean
+                local state = c.Default == true
 
                 ElemLabel(frame, c.Label or "Toggle", 10)
 
@@ -1096,15 +1118,14 @@ function NexusUI:CreateWindow(cfg)
                 })
                 Corner(Thumb, 9)
 
-                -- ✅ FIX: Safe state setter with pcall on callback
-                local function SetState(v)
-                    state = v == true  -- always a clean boolean
+                local function SetState(v, skipCallback)
+                    state = v == true
                     Tween(Track, { BackgroundColor3 = state and T.ToggleOn or T.ToggleOff }, 0.15)
                     Tween(Thumb, { Position = UDim2.fromOffset(state and 23 or 3, 3) }, 0.15)
-                    if c.Callback then
+                    if not skipCallback and c.Callback then
                         local ok, err = pcall(c.Callback, state)
                         if not ok then
-                            warn("[NexusUI] Toggle '" .. tostring(c.Label) .. "' callback error: " .. tostring(err))
+                            warn("[NexusUI] Toggle '" .. tostring(c.Label) .. "' error: " .. tostring(err))
                         end
                     end
                 end
@@ -1121,9 +1142,20 @@ function NexusUI:CreateWindow(cfg)
                 }).MouseButton1Click:Connect(function() SetState(not state) end)
 
                 local ctrl = {
-                    SetValue = SetState,
-                    GetValue = function() return state end,
+                    Set = function(v)
+                        SetState(v, false)
+                    end,
+                    SetSilent = function(v)
+                        SetState(v, true)
+                    end,
+                    Get = function()
+                        return state
+                    end,
+                    Toggle = function()
+                        SetState(not state)
+                    end,
                 }
+
                 if c.Flag then
                     Window._Flags = Window._Flags or {}
                     Window._Flags[c.Flag] = ctrl
@@ -1138,7 +1170,7 @@ function NexusUI:CreateWindow(cfg)
                 c = c or {}
                 local frame = ElemFrame(38)
                 RegisterSearch(frame, c.Label or "checkbox")
-                local state = c.Default == true  -- ✅ FIX: force clean boolean
+                local state = c.Default == true
 
                 ElemLabel(frame, c.Label or "Checkbox", 40)
 
@@ -1165,16 +1197,15 @@ function NexusUI:CreateWindow(cfg)
                     Parent                 = Box,
                 })
 
-                -- ✅ FIX: Safe state setter with pcall on callback
-                local function SetState(v)
-                    state = v == true  -- always a clean boolean
+                local function SetState(v, skipCallback)
+                    state = v == true
                     Tween(Box, { BackgroundColor3 = state and T.Primary or T.ToggleOff }, 0.15)
                     BoxStroke.Color = state and T.Primary or T.Border
                     Check.Visible   = state
-                    if c.Callback then
+                    if not skipCallback and c.Callback then
                         local ok, err = pcall(c.Callback, state)
                         if not ok then
-                            warn("[NexusUI] Checkbox '" .. tostring(c.Label) .. "' callback error: " .. tostring(err))
+                            warn("[NexusUI] Checkbox '" .. tostring(c.Label) .. "' error: " .. tostring(err))
                         end
                     end
                 end
@@ -1190,32 +1221,44 @@ function NexusUI:CreateWindow(cfg)
                     Parent                 = frame,
                 }).MouseButton1Click:Connect(function() SetState(not state) end)
 
-                return { SetValue = SetState, GetValue = function() return state end }
+                return {
+                    Set = function(v)
+                        SetState(v, false)
+                    end,
+                    SetSilent = function(v)
+                        SetState(v, true)
+                    end,
+                    Get = function()
+                        return state
+                    end,
+                    Toggle = function()
+                        SetState(not state)
+                    end,
+                }
             end
 
             -- ──────────────────────────────────────────
-            --  SLIDER  (with Step support)
+            --  SLIDER
             -- ──────────────────────────────────────────
             function Section:AddSlider(c)
                 c = c or {}
                 local frame  = ElemFrame(54)
                 RegisterSearch(frame, c.Label or "slider")
-                local min    = c.Min    or 0
-                local max    = c.Max    or 100
+                local minVal = c.Min    or 0
+                local maxVal = c.Max    or 100
                 local step   = c.Step   or 1
                 local suffix = c.Suffix or ""
 
-                -- Snap value to step grid
                 local function SnapToStep(v)
                     if step <= 0 then return v end
-                    local snapped  = math.floor((v - min) / step + 0.5) * step + min
-                    snapped        = math.clamp(snapped, min, max)
+                    local snapped  = math.floor((v - minVal) / step + 0.5) * step + minVal
+                    snapped        = math.clamp(snapped, minVal, maxVal)
                     local decimals = math.max(0, math.ceil(-math.log10(step)))
                     local factor   = 10 ^ decimals
                     return math.floor(snapped * factor + 0.5) / factor
                 end
 
-                local value = SnapToStep(math.clamp(c.Default or min, min, max))
+                local value = SnapToStep(math.clamp(c.Default or minVal, minVal, maxVal))
 
                 local TopRow = New("Frame", {
                     Size                   = UDim2.new(1, -20, 0, 20),
@@ -1251,7 +1294,20 @@ function NexusUI:CreateWindow(cfg)
                 })
                 RegisterTheme(ValLbl, "TextColor3", "Primary")
 
+                local Fill, Handle
                 local editActive = false
+
+                local function UpdateVisuals(v, skipCallback)
+                    value = SnapToStep(math.clamp(v, minVal, maxVal))
+                    local fpct = (value - minVal) / (maxVal - minVal)
+                    if Fill   then Fill.Size       = UDim2.new(fpct, 0, 1, 0) end
+                    if Handle then Handle.Position = UDim2.new(fpct, -7, 0.5, -7) end
+                    ValLbl.Text = tostring(value) .. suffix
+                    if not skipCallback then
+                        SafeCall(c.Callback, value)
+                    end
+                end
+
                 local ValBtn = New("TextButton", {
                     Size                   = UDim2.new(0.3, 0, 1, 0),
                     Position               = UDim2.new(0.7, 0, 0, 0),
@@ -1287,12 +1343,7 @@ function NexusUI:CreateWindow(cfg)
                     local function Commit()
                         local n = tonumber(EditBox.Text)
                         if n then
-                            value = SnapToStep(math.clamp(n, min, max))
-                            local fpct = (value - min) / (max - min)
-                            Fill.Size       = UDim2.new(fpct, 0, 1, 0)
-                            Handle.Position = UDim2.new(fpct, -7, 0.5, -7)
-                            ValLbl.Text     = tostring(value) .. suffix
-                            SafeCall(c.Callback, value)
+                            UpdateVisuals(n, false)
                         else
                             Tween(ES, { Color = Color3.fromHex("#ef4444") }, 0.08)
                             task.delay(0.3, function() Tween(ES, { Color = T.Primary }, 0.15) end)
@@ -1318,8 +1369,8 @@ function NexusUI:CreateWindow(cfg)
                 RegisterTheme(Track, "BackgroundColor3", "SliderTrack")
                 Corner(Track, 3)
 
-                local Fill = New("Frame", {
-                    Size             = UDim2.new((value - min) / (max - min), 0, 1, 0),
+                Fill = New("Frame", {
+                    Size             = UDim2.new((value - minVal) / (maxVal - minVal), 0, 1, 0),
                     BackgroundColor3 = T.SliderFill,
                     BorderSizePixel  = 0,
                     ZIndex           = 5,
@@ -1328,9 +1379,9 @@ function NexusUI:CreateWindow(cfg)
                 RegisterTheme(Fill, "BackgroundColor3", "SliderFill")
                 Corner(Fill, 3)
 
-                local Handle = New("Frame", {
+                Handle = New("Frame", {
                     Size             = UDim2.fromOffset(15, 15),
-                    Position         = UDim2.new((value - min) / (max - min), -7, 0.5, -7),
+                    Position         = UDim2.new((value - minVal) / (maxVal - minVal), -7, 0.5, -7),
                     BackgroundColor3 = Color3.fromRGB(255, 255, 255),
                     BorderSizePixel  = 0,
                     ZIndex           = 6,
@@ -1342,13 +1393,8 @@ function NexusUI:CreateWindow(cfg)
                 local dragging = false
 
                 local function UpdateSlider(x)
-                    local pct  = math.clamp((x - Track.AbsolutePosition.X) / Track.AbsoluteSize.X, 0, 1)
-                    value      = SnapToStep(min + (max - min) * pct)
-                    local fpct = (value - min) / (max - min)
-                    Fill.Size       = UDim2.new(fpct, 0, 1, 0)
-                    Handle.Position = UDim2.new(fpct, -7, 0.5, -7)
-                    ValLbl.Text     = tostring(value) .. suffix
-                    SafeCall(c.Callback, value)
+                    local pct = math.clamp((x - Track.AbsolutePosition.X) / Track.AbsoluteSize.X, 0, 1)
+                    UpdateVisuals(minVal + (maxVal - minVal) * pct, false)
                 end
 
                 Track.InputBegan:Connect(function(i)
@@ -1380,14 +1426,32 @@ function NexusUI:CreateWindow(cfg)
                 if c.Tooltip then AttachTooltip(frame, c.Tooltip) end
 
                 return {
-                    SetValue = function(v)
-                        value = SnapToStep(math.clamp(v, min, max))
-                        local f = (value - min) / (max - min)
-                        Fill.Size       = UDim2.new(f, 0, 1, 0)
-                        Handle.Position = UDim2.new(f, -7, 0.5, -7)
-                        ValLbl.Text     = tostring(value) .. suffix
+                    Set = function(v)
+                        UpdateVisuals(v, false)
                     end,
-                    GetValue = function() return value end,
+                    SetSilent = function(v)
+                        UpdateVisuals(v, true)
+                    end,
+                    Get = function()
+                        return value
+                    end,
+                    Min = function(newMin)
+                        minVal = newMin
+                        UpdateVisuals(math.clamp(value, minVal, maxVal), true)
+                    end,
+                    Max = function(newMax)
+                        maxVal = newMax
+                        UpdateVisuals(math.clamp(value, minVal, maxVal), true)
+                    end,
+                    SetStep = function(newStep)
+                        step = newStep
+                        UpdateVisuals(value, true)
+                    end,
+                    SetRange = function(newMin, newMax)
+                        minVal = newMin
+                        maxVal = newMax
+                        UpdateVisuals(math.clamp(value, minVal, maxVal), true)
+                    end,
                 }
             end
 
@@ -1398,7 +1462,10 @@ function NexusUI:CreateWindow(cfg)
                 c = c or {}
                 local frame    = ElemFrame(38)
                 RegisterSearch(frame, c.Label or "dropdown")
-                local opts     = c.Options or {}
+                local opts     = {}
+                for _, v in ipairs(c.Options or {}) do
+                    table.insert(opts, v)
+                end
                 local selected = c.Default or opts[1] or "Select..."
                 local open     = false
 
@@ -1408,7 +1475,7 @@ function NexusUI:CreateWindow(cfg)
                     Size             = UDim2.fromOffset(138, 27),
                     Position         = UDim2.new(1, -146, 0.5, -13),
                     BackgroundColor3 = T.BackgroundDeep,
-                    Text             = selected .. " ▾",
+                    Text             = tostring(selected) .. " ▾",
                     TextColor3       = T.Text,
                     Font             = Enum.Font.Gotham,
                     TextSize         = 12,
@@ -1435,25 +1502,47 @@ function NexusUI:CreateWindow(cfg)
                 RegisterTheme(DropList, "BackgroundColor3", "Surface")
                 Corner(DropList, 7)
                 Stroke(DropList, T.Border, 1)
-                List(DropList, 2)
-                Pad(DropList, 4, 4, 4, 4)
+                New("UIListLayout", {
+                    Padding   = UDim.new(0, 2),
+                    SortOrder = Enum.SortOrder.LayoutOrder,
+                    Parent    = DropList,
+                })
+                New("UIPadding", {
+                    PaddingTop    = UDim.new(0, 4),
+                    PaddingBottom = UDim.new(0, 4),
+                    PaddingLeft   = UDim.new(0, 4),
+                    PaddingRight  = UDim.new(0, 4),
+                    Parent        = DropList,
+                })
+
+                local optionBtns = {}
 
                 local function Close()
                     open = false
                     Tween(DropList, { Size = UDim2.fromOffset(138, 0) }, 0.15)
                     task.delay(0.16, function() DropList.Visible = false end)
                 end
+
                 local function Open()
-                    open = true; DropList.Visible = true
+                    open = true
+                    DropList.Visible = true
                     Tween(DropList, { Size = UDim2.fromOffset(138, #opts * 29 + 8) }, 0.15)
                 end
 
-                for _, opt in ipairs(opts) do
+                local function RefreshColors()
+                    for _, btn in ipairs(optionBtns) do
+                        if btn and btn.Parent then
+                            btn.TextColor3 = btn.Text == tostring(selected) and T.Primary or T.Text
+                        end
+                    end
+                end
+
+                local function AddOption(optName)
                     local ob = New("TextButton", {
                         Size             = UDim2.new(1, 0, 0, 27),
                         BackgroundColor3 = T.SurfaceAlt,
-                        Text             = opt,
-                        TextColor3       = opt == selected and T.Primary or T.Text,
+                        Text             = tostring(optName),
+                        TextColor3       = optName == selected and T.Primary or T.Text,
                         Font             = Enum.Font.Gotham,
                         TextSize         = 12,
                         AutoButtonColor  = false,
@@ -1463,23 +1552,118 @@ function NexusUI:CreateWindow(cfg)
                     RegisterTheme(ob, "BackgroundColor3", "SurfaceAlt")
                     Corner(ob, 5)
                     ob.MouseButton1Click:Connect(function()
-                        selected = opt
-                        SelBtn.Text = selected .. " ▾"
+                        selected = optName
+                        SelBtn.Text = tostring(selected) .. " ▾"
+                        RefreshColors()
                         Close()
                         SafeCall(c.Callback, selected)
                     end)
                     ob.MouseEnter:Connect(function() Tween(ob, { BackgroundColor3 = T.SurfaceHover }, 0.1) end)
                     ob.MouseLeave:Connect(function() Tween(ob, { BackgroundColor3 = T.SurfaceAlt  }, 0.1) end)
+                    table.insert(optionBtns, ob)
+                    return ob
+                end
+
+                for _, opt in ipairs(opts) do
+                    AddOption(opt)
                 end
 
                 SelBtn.MouseButton1Click:Connect(function()
                     if open then Close() else Open() end
                 end)
+
                 if c.Tooltip then AttachTooltip(frame, c.Tooltip) end
 
                 return {
-                    SetValue = function(v) selected = v; SelBtn.Text = v .. " ▾" end,
-                    GetValue = function() return selected end,
+                    Select = function(v)
+                        local found = false
+                        for _, opt in ipairs(opts) do
+                            if opt == v then found = true; break end
+                        end
+                        if not found then
+                            warn("[NexusUI] Dropdown: option '" .. tostring(v) .. "' not found")
+                            return
+                        end
+                        selected = v
+                        SelBtn.Text = tostring(selected) .. " ▾"
+                        RefreshColors()
+                        SafeCall(c.Callback, selected)
+                    end,
+                    SelectSilent = function(v)
+                        selected = v
+                        SelBtn.Text = tostring(selected) .. " ▾"
+                        RefreshColors()
+                    end,
+                    Add = function(v)
+                        v = tostring(v)
+                        for _, opt in ipairs(opts) do
+                            if opt == v then return end
+                        end
+                        table.insert(opts, v)
+                        AddOption(v)
+                        if open then
+                            Tween(DropList, { Size = UDim2.fromOffset(138, #opts * 29 + 8) }, 0.1)
+                        end
+                    end,
+                    Remove = function(v)
+                        v = tostring(v)
+                        for i, opt in ipairs(opts) do
+                            if opt == v then table.remove(opts, i); break end
+                        end
+                        for _, btn in ipairs(optionBtns) do
+                            if btn and btn.Parent and btn.Text == v then
+                                btn:Destroy(); break
+                            end
+                        end
+                        local newBtns = {}
+                        for _, btn in ipairs(optionBtns) do
+                            if btn and btn.Parent then
+                                table.insert(newBtns, btn)
+                            end
+                        end
+                        optionBtns = newBtns
+                        if selected == v then
+                            selected = opts[1] or "Select..."
+                            SelBtn.Text = tostring(selected) .. " ▾"
+                        end
+                        if open then
+                            Tween(DropList, { Size = UDim2.fromOffset(138, #opts * 29 + 8) }, 0.1)
+                        end
+                    end,
+                    Refresh = function(newOpts)
+                        for _, btn in ipairs(optionBtns) do
+                            if btn and btn.Parent then btn:Destroy() end
+                        end
+                        optionBtns = {}
+                        opts = {}
+                        for _, v in ipairs(newOpts or {}) do
+                            table.insert(opts, v)
+                            AddOption(v)
+                        end
+                        selected = opts[1] or "Select..."
+                        SelBtn.Text = tostring(selected) .. " ▾"
+                        if open then
+                            Tween(DropList, { Size = UDim2.fromOffset(138, #opts * 29 + 8) }, 0.1)
+                        end
+                    end,
+                    Clear = function()
+                        for _, btn in ipairs(optionBtns) do
+                            if btn and btn.Parent then btn:Destroy() end
+                        end
+                        optionBtns = {}
+                        opts = {}
+                        selected = "Select..."
+                        SelBtn.Text = "Select... ▾"
+                        if open then Close() end
+                    end,
+                    Get = function()
+                        return selected
+                    end,
+                    GetOptions = function()
+                        local copy = {}
+                        for _, v in ipairs(opts) do table.insert(copy, v) end
+                        return copy
+                    end,
                 }
             end
 
@@ -1520,8 +1704,10 @@ function NexusUI:CreateWindow(cfg)
                 if c.Tooltip then AttachTooltip(frame, c.Tooltip) end
 
                 return {
-                    SetValue = function(v) Box.Text = v end,
+                    SetValue = function(v) Box.Text = tostring(v) end,
                     GetValue = function() return Box.Text end,
+                    Set      = function(v) Box.Text = tostring(v) end,
+                    Get      = function() return Box.Text end,
                 }
             end
 
@@ -1571,7 +1757,9 @@ function NexusUI:CreateWindow(cfg)
                 if c.Tooltip then AttachTooltip(frame, c.Tooltip) end
 
                 return {
+                    Get      = function() return current end,
                     GetValue = function() return current end,
+                    Set      = function(k) current = k; KBtn.Text = k.Name end,
                     SetValue = function(k) current = k; KBtn.Text = k.Name end,
                 }
             end
@@ -1616,7 +1804,6 @@ function NexusUI:CreateWindow(cfg)
                 Stroke(Panel, T.Border, 1)
                 Pad(Panel, 8, 8, 10, 8)
 
-                -- SV Canvas
                 local SVO = New("Frame", {
                     Size             = UDim2.new(1, 0, 0, 105),
                     BackgroundColor3 = Color3.fromHSV(hue, 1, 1),
@@ -1637,7 +1824,6 @@ function NexusUI:CreateWindow(cfg)
                 Stroke(SVC, Color3.fromRGB(255,255,255), 2)
                 local SVHIT = New("TextButton", { Size=UDim2.new(1,0,1,0), BackgroundTransparency=1, Text="", AutoButtonColor=false, ZIndex=37, Parent=SVO })
 
-                -- Hue bar
                 local HB = New("Frame", { Size=UDim2.new(1,0,0,12), Position=UDim2.fromOffset(0,113), BorderSizePixel=0, ZIndex=31, ClipsDescendants=true, Parent=Panel })
                 Corner(HB, 6)
                 New("UIGradient", {
@@ -1658,7 +1844,6 @@ function NexusUI:CreateWindow(cfg)
                 Stroke(HT, Color3.fromRGB(180,180,200), 1.5)
                 local HBHIT = New("TextButton", { Size=UDim2.new(1,0,1,0), BackgroundTransparency=1, Text="", AutoButtonColor=false, ZIndex=35, Parent=HB })
 
-                -- Bottom row
                 local BR = New("Frame", { Size=UDim2.new(1,0,0,26), Position=UDim2.fromOffset(0,133), BackgroundTransparency=1, ZIndex=31, Parent=Panel })
                 local PS = New("Frame", { Size=UDim2.fromOffset(26,26), BackgroundColor3=color, BorderSizePixel=0, ZIndex=32, Parent=BR })
                 Corner(PS, 5)
@@ -1743,7 +1928,17 @@ function NexusUI:CreateWindow(cfg)
                 if c.Tooltip then AttachTooltip(frame, c.Tooltip) end
 
                 return {
-                    SetValue = function(col) color=col; hue,sat,val=col:ToHSV(); Rebuild() end,
+                    Set = function(col)
+                        color = col
+                        hue, sat, val = col:ToHSV()
+                        Rebuild()
+                    end,
+                    SetValue = function(col)
+                        color = col
+                        hue, sat, val = col:ToHSV()
+                        Rebuild()
+                    end,
+                    Get      = function() return color end,
                     GetValue = function() return color end,
                 }
             end
@@ -1768,8 +1963,9 @@ function NexusUI:CreateWindow(cfg)
                 List(frame, 4)
                 RegisterSearch(frame, (c.Title or "") .. " " .. (c.Body or ""))
 
+                local titleLbl = nil
                 if c.Title and c.Title ~= "" then
-                    local tl = New("TextLabel", {
+                    titleLbl = New("TextLabel", {
                         Size                   = UDim2.new(1,0,0,0),
                         AutomaticSize          = Enum.AutomaticSize.Y,
                         BackgroundTransparency = 1,
@@ -1782,10 +1978,10 @@ function NexusUI:CreateWindow(cfg)
                         ZIndex                 = 4,
                         Parent                 = frame,
                     })
-                    RegisterTheme(tl, "TextColor3", "Text")
+                    RegisterTheme(titleLbl, "TextColor3", "Text")
                 end
 
-                local bl = New("TextLabel", {
+                local bodyLbl = New("TextLabel", {
                     Size                   = UDim2.new(1,0,0,0),
                     AutomaticSize          = Enum.AutomaticSize.Y,
                     BackgroundTransparency = 1,
@@ -1798,12 +1994,20 @@ function NexusUI:CreateWindow(cfg)
                     ZIndex                 = 4,
                     Parent                 = frame,
                 })
-                RegisterTheme(bl, "TextColor3", "TextSub")
-                return frame
+                RegisterTheme(bodyLbl, "TextColor3", "TextSub")
+
+                return {
+                    SetTitle = function(v)
+                        if titleLbl then titleLbl.Text = tostring(v) end
+                    end,
+                    SetBody = function(v)
+                        bodyLbl.Text = tostring(v)
+                    end,
+                }
             end
 
             -- ──────────────────────────────────────────
-            --  TAB SECTION  (sub-tabs inside section)
+            --  TAB SECTION
             -- ──────────────────────────────────────────
             function Section:AddTabSection(c)
                 c = c or {}
@@ -1886,7 +2090,6 @@ function NexusUI:CreateWindow(cfg)
         Corner(NF, 10)
         Stroke(NF, nc, 1, 0.5)
 
-        -- Accent bar
         New("Frame", {
             Size             = UDim2.new(0, 3, 1, -16),
             Position         = UDim2.fromOffset(0, 8),
@@ -1896,14 +2099,13 @@ function NexusUI:CreateWindow(cfg)
             Parent           = NF,
         })
 
-        -- Icon
         local nIco = NewIcon(notifIcons[nType] or "info", 16, NF, nc)
         if nIco then
             nIco.Position = UDim2.fromOffset(14, 12)
             nIco.ZIndex   = 503
         end
 
-        -- ✅ FIX: Title + body in proper vertical stack (no overlap)
+        -- Title + body vertical stack
         local NTextBlock = New("Frame", {
             Size                   = UDim2.new(1, -22, 1, -18),
             Position               = UDim2.fromOffset(14, 9),
@@ -1947,7 +2149,6 @@ function NexusUI:CreateWindow(cfg)
             Parent                 = NTextBlock,
         })
 
-        -- Progress bar
         local PT = New("Frame", { Size=UDim2.new(1,-16,0,2), Position=UDim2.new(0,14,1,-8), BackgroundColor3=T.SurfaceHover, BorderSizePixel=0, ZIndex=503, Parent=NF })
         Corner(PT, 1)
         local PF = New("Frame", { Size=UDim2.new(1,0,1,0), BackgroundColor3=nc, BorderSizePixel=0, ZIndex=504, Parent=PT })
@@ -1991,7 +2192,6 @@ function NexusUI:CreateWindow(cfg)
     Window._MainFrame = Win
     Window._Flags     = {}
 
-    -- Boot animation
     Win.GroupTransparency = 1
     Tween(Win, { GroupTransparency = 0 }, 0.35, Enum.EasingStyle.Quart)
 
