@@ -42,6 +42,12 @@ Window:Notify({
 ```
 
 
+## Creating Tab Sections
+```lua
+local SubTabs = Sec:AddTabSection({
+    Tabs = {"Players","Items","World"}
+})
+```
 
 ## Creating a Button
 ```lua
@@ -62,7 +68,7 @@ Sec:AddToggle({
     Label = "God Mode", -- Title
     Default = false, -- Default Toggle
     Callback = function(v)
-        print("Toggled: "..v)
+        print("Toggled: "..tostring(v))
     end
 })
 ```
@@ -75,7 +81,7 @@ Sec:AddCheckbox({
     Label = "Auto Farm",
     Default = false,
     Callback = function(v)
-        print(Toggled: "..v)
+        print(Toggled: "..tostring(v))
     end
 })
 ```
@@ -147,7 +153,7 @@ Sec:AddDropdown({
     Label = "Team",
     Options = {"Red","Blue"},
     Callback = function(v)
-        print("You're now in the Team: "..v)
+        print("You're now in the Team: "..tostring(v))
     end
 })
 ```
